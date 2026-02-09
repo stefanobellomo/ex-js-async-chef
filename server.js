@@ -5,14 +5,42 @@ async function fetchJson(url) {
 }
 
 async function getChefBirthday(id) {
-    const ricetta = await fetchJson(`https://dummyjson.com/recipes/${id}`)
-    const userId = ricetta.userId
-    const infoChef = await fetchJson(`https://dummyjson.com/users/${userId}`)
-    const dateOfBirth = infoChef.birthDate
+
+    let ricetta;
+    try {
+        ricetta = await fetchJson(`https://dummyjson.com/recipes/${id}`)
+        userId = ricetta.userId
+    } catch (error) {
+        throw new Error(`Non posso recuperare la ricetta con id: ${id}`)
+    }
+
+    if (ricetta.message) {
+        throw new Error(ricetta.message);
+    }
+
+    let infoChef;
+    try {
+        infoChef = await fetchJson(`https://dummyjson.com/users/${userId}`)
+        dateOfBirth = infoChef.birthDate
+    } catch (error) {
+        throw new Error(`Non posso recuperare le info dello Chef`);
+    }
+
+    if (infoChef.message) {
+        throw new Error(infoChef.message);
+    }
+
     return dateOfBirth
 }
 
 (async () => {
-    const ricetta = await getChefBirthday(1)
-    console.log(ricetta);
+    try {
+        const ricetta = await getChefBirthday(1)
+        console.log(ricetta);
+    } catch (error) {
+        console.log(error);
+    } finally {
+        console.log("operazioni terminate");
+    }
+
 })()
